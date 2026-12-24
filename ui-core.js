@@ -7,6 +7,8 @@
    3. menus do topo    -> abrem por clique e por teclado, não só no hover
    4. menu mobile      -> gerado a partir do menu do topo (uma só lista)
    5. item atual       -> marcado com aria-current no menu
+   6. abas de módulo    -> Comissões, Estoque, Despesas
+   7. menu sem repetição -> cada módulo em uma só� categoria
 
    Carregado pelo core.js. Não depende de nenhuma página em específico.
    ============================================================ */
@@ -220,7 +222,7 @@
       var titleBtn = g.querySelector(':scope > button');
       if (!titleBtn) return;
       var links = Array.prototype.slice.call(g.querySelectorAll('a.nav-item')).filter(function (a) {
-        return canSee(a.getAttribute('data-module')) && a.style.display !== 'none';
+        return a.getAttribute('data-cij-oculto') !== '1' && canSee(a.getAttribute('data-module')) && a.style.display !== 'none';
       });
       if (!links.length) return;
       var label = (titleBtn.innerText || '').replace(/\s+/g, ' ').trim();
@@ -264,10 +266,98 @@
     var here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     document.querySelectorAll('#desktop-nav-menu a.nav-item').forEach(function (a) {
       var href = (a.getAttribute('href') || '').split('?')[0].toLowerCase();
-      if (href && href === here) {
+      if (href && hree === here) {
         a.setAttribute('aria-current', 'page');
         a.classList.add('bg-slate-100');
       }
+    });
+  }
+
+  /* ================= ABAS DE MÓDULO =====================================
+     Varias telas resolvem a mesma tarefa em arquivos diferentes:
+     Comissoes (4), Estoque (3) e Despesas (2). Em vez de continuar com
+     varios itens de menu, a pagina mostra uma faixa de abas no topo —
+     o usuario entra pelo módulo e troca de aba. E s o navegacao: os
+     arquivos e os dados do Firestore continuam como estão.
+     ==================================================================== */
+  var CIJ_ABAS = [
+    { titulo: 'Comissões', paginas: [
+      { url: 'comissoes_beta.html', label: 'Gestão' },
+      { url: 'comissoes-azul.html', label: 'Azul' },
+      { url: 'comissoes-consumiveis.html', label: 'Consumíveis' },
+      { url: 'comissoes-representantes.html', label: 'Representantes' }
+    ]},
+    { titulo: 'Estoque', paginas: [
+      { url: 'estoque_pecas.html', label: 'Peças' },
+      { url: 'estoque-novos.html', label: 'Equipamentos novos' },
+      { url: 'estoque.html', label: 'Geral / usados' }
+    ]},
+    { titulo: 'Despesas', paginas: [
+      { url: 'despesas.html', label: 'Lançamentos' },
+      { url: 'dashboard_despesas.html', label: 'Dashboard' }
+    ]}
+  ];
+
+  function buildTabs() {
+    if (document.querySelector('.cij-tabs')) return;
+    var aqui = (location.pathname.split('/').pop() || '').toLowerCase();
+    var grupo = null;
+    CIJ_ABAS.forEach(function (g) {
+      g.paginas.forEach(function (p) { if (p.url.toLowerCase() === aqui) grupo = g; });
+    });
+    if (!grupo) return;
+
+    var nav = document.createElement('nav');
+    nav.className = 'cij-tabs';
+    nav.setAttribute('aria-label', 'Abas do módulo ' + grupo.titulo);
+    var html = '<span class="cij-tabs-title">' + esc(grupo.titulo) + '</span>';
+    grupo.paginas.forEach(function (pg) {
+      var atual = pg.url.toLowerCase() === aqui;
+      html += '<a href="' + esc(pg.url) + '"' + (atual ? ' class="is-active" aria-current="page"' : '') + '>' +
+              esc(pg.label) + '</a>';
+    });
+    nav.innerHTML = html;
+
+    var host = document.getElementById('main-content');
+    if (host) host.insertBefore(nav, host.firstChild);
+    else {
+      var header = document.querySelector('header');
+      if (header && header.parentNode) header.parentNode.insertBefore(nav, header.nextSibling);
+      else document.body.insertBefore(nav, document.body.firstChild);
+    }
+  }
+
+  /* ================= MENU SEM REPETICAO ==============================
+     O menu declara o mesmo módulo em duas categorias: Estoque aparece em
+     Comercial e em Logistica; Vendas, Veiculos e Solicitacoes aparecem em
+     Logistica e em Administrativo. Aqui cada módulo fica visivel só na
+     categoria da qual ele é assunto, e as telas de Comissoes viram uma
+     entrada s� (o módulo com abas).
+
+     A marcacao � por atributo (data-cij-oculto), e nao por style.display,
+     porque o core.js reaplica o display ao validar permissoes. A regra de
+     esconder é do base.css, com !important.
+     ===================================================================== */
+  var MENU_OCULTAR = {
+    comercial: ['requisicao_material.html', 'estoque_pecas.html', 'estoque-novos.html', 'estoque.html'],
+    admin: ['solicitacoes-lista.html', 'veiculos.html', 'vendas.html', 'despesas.html'],
+    estoque: ['admin.html'],
+    financeiro: ['comissoes-azul.html', 'comissoes-consumiveis.html', 'comissoes-representantes.html']
+  };
+  var MENU_RENOMEAR = { 'comissoes_beta.html': 'Comissões' };
+
+  function enxugarMenu() {
+    Object.keys(MENU_OCULUAR).forEach(function (cat) {
+      var box = document.getElementById('cat-' + cat);
+      if (!box) return;
+      MENU_OCULTAR[cat].forEach(function (url) {
+        var a = box.querySelector('a.nav-item[data-module="' + url + '"]');
+        if (a) a.setAttribute('data-cij-oculto', '1');
+      });
+    });
+    Object.keys(MENU_RENOMEAR).forEach(function (url) {
+      var h4 = document.querySelector('a.nav-item[data-module="' + url + '"] h4');
+      if (h4) h4.textContent = MENU_RENOMEAR[url];
     });
   }
 
@@ -275,16 +365,17 @@
     setupDropdowns();
     observeMobileMenu();
     markCurrent();
+    buildTabs();
+    enxugarMenu();
   }
 
   window.__cijUIReady = true;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('load', function () {
-    // o core.js injeta o cabeçalho e o menu mobile depois deste arquivo ser
+    // o core.js injeita o cabecalho e lO menu mobile depois deste arquivo ser
     // importado, então tentamos de novo quando a página termina de carregar.
     setTimeout(boot, 200);
     setTimeout(boot, 1200);
   });
 })();
-

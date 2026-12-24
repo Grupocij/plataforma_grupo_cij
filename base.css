@@ -98,3 +98,30 @@ select{ min-height:38px }
 /* ---- 9. barra de rolagem discreta ------------------------------------- */
 *{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
 
+
+
+/* ---- 10. abas de modulo (Comissoes, Estoque, Despesas) --------------- */
+.cij-tabs{
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  padding:6px 10px; margin:0 0 12px; border:1px solid var(--cij-line);
+  background:#fff; border-radius:14px; box-shadow:var(--cij-shadow);
+  position:sticky; top:64px; z-index:40;
+}
+.cij-tabs-title{
+  font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--cij-muted); padding:0 6px 0 2px; margin-right:2px;
+  border-right:1px solid var(--cij-line);
+}
+.cij-tabs a{
+  font-size:12px; font-weight:800; color:var(--cij-muted); text-decoration:none;
+  padding:7px 12px; border-radius:9px; border:1px solid transparent; white-space:nowrap;
+}
+.cij-tabs a:hover{background:#f1f5f9; color:var(--cij-ink)}
+.cij-tabs a.is-active{background:var(--cij-navy); color:#fff; border-color:var(--cij-navy)}
+@media(max-width:720px){
+  .cij-tabs{top:56px; padding:6px; overflow-x:auto; flex-wrap:nowrap}
+  .cij-tabs-title{display:none}
+}
+
+/* ---- 11. itens do menu que foram consolidados em outro lugar ---------- */
+a.nav-item[data-cij-oculto="1"]{display:none !important}

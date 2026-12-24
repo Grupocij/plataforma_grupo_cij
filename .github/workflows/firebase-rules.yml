@@ -1,0 +1,28 @@
+# Publica as regras do Firestore quando firestore.rules muda na main.
+# Precisa de um segredo do repositorio: FIREBASE_TOKEN
+#   1) npm i -g firebase-tools
+#   2) firebase login:ci   -> copie o token
+#   3) GitHub > Settings > Secrets and variables > Actions > New secret
+#      nome: FIREBASE_TOKEN   valor: o token copiado
+# Sem o segredo o workflow termina em erro; nesse caso publique pelo Console.
+name: Regras do Firestore
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - .github/workflows/firebase-rules.yml
+  workflow_dispatch:
+
+jobs:
+  deploy-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar firestore.rules
+        uses: w9jds/firebase-action@master
+        with:
+          args: deploy --only firestore:rules
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBAIN_TOKEN }}
