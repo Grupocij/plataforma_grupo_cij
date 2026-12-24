@@ -1,0 +1,100 @@
+/* ============================================================
+   Portal Grupo CIJ — base.css
+   Camada visual comum: tokens, piso de leitura, foco, toasts.
+
+   Carregado por core.js (depois do Tailwind), para valer em todas
+   as paginas sem editar cada arquivo HTML.
+   ============================================================ */
+:root{
+  --cij-navy:#002d72; --cij-blue:#0077c8; --cij-sky:#64b5f6;
+  --cij-ink:#0f172a; --cij-muted:#475569; --cij-line:#e2e8f0;
+  --cij-bg:#f8fafc; --cij-card:#ffffff;
+  --cij-radius:12px; --cij-radius-sm:8px;
+  --cij-shadow:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  --cij-font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cij-text-min:12px;   /* piso de leitura em qualquer tela */
+  --cij-focus:#2563eb;
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--cij-font);color:var(--cij-ink);-webkit-font-smoothing:antialiased}
+
+/* ---- 1. piso tipografico -----------------------------------------------
+   O portal tinha 892 ocorrencias de texto entre 8px e 10px. Em vez de
+   editar cada classe em 35 paginas, elevamos o piso de toda a aplicacao
+   para 12px. A regra e por atributo e cobre text-[8px], [9px] e [10px]. */
+[class*="text-[8px]"], [class*="text-[9px]"], [class*="text-[10px]"]{
+  font-size:var(--cij-text-min) !important;
+  line-height:1.4 !important;
+}
+
+/* ---- 2. foco visivel para quem navega por teclado ---------------------- */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--cij-focus); outline-offset:2px; border-radius:6px;
+}
+
+/* ---- 3. botoes e campos consistentes ----------------------------------- */
+button, a[role="button"]{ cursor:pointer }
+button:disabled, .is-disabled{ cursor:not-allowed; opacity:.6 }
+input, select, textarea{ font-family:inherit }
+select{ min-height:38px }
+
+/* ---- 4. menus do topo: abrem por clique e por teclado ------------------ */
+.nav-category>.nav-dropdown{
+  opacity:0; visibility:hidden; transform:translate(-50%,0) scale(.97);
+  transition:opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.nav-category.is-open>.nav-dropdown,
+.nav-category:focus-within>.nav-dropdown{
+  opacity:1 !important; visibility:visible !important; transform:translate(-50%,0) scale(1) !important;
+}
+.nav-category>button:focus-visible{ outline-color:#fff }
+
+/* ---- 5. toasts (substituem os alerts nativos) -------------------------- */
+#cij-toast-stack{
+  position:fixed; right:16px; bottom:16px; z-index:2147483000;
+  display:flex; flex-direction:column; gap:8px; max-width:min(420px,calc(100vw - 32px));
+}
+.cij-toast{
+  display:flex; align-items:flex-start; gap:10px;
+  background:#0f172a; color:#fff; border-radius:14px; padding:12px 14px;
+  box-shadow:0 12px 32px rgba(15,23,42,.28); font-size:13px; line-height:1.45;
+  animation:cij-toast-in .22s ease both; cursor:pointer;
+}
+.cij-toast.success{background:#065f46}
+.cij-toast.error{background:#991b1b}
+.cij-toast.warning{background:#92400e}
+.cij-toast>i{margin-top:2px}
+.cij-toast.leaving{animation:cij-toast-out .2s ease both}
+@keyframes cij-toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cij-toast-out{to{opacity:0;transform:translateY(8px)}}
+
+/* ---- 6. modal de confirmacao ------------------------------------------ */
+.cij-modal-backdrop{
+  position:fixed; inset:0; z-index:2147483100; background:rgba(15,23,42,.55);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.cij-modal{
+  background:#fff; border-radius:18px; width:min(460px,100%); padding:22px;
+  box-shadow:0 30px 80px rgba(15,23,42,.35); font-size:14px; color:var(--cij-ink);
+}
+.cij-modal h3{margin:0 0 6px;font-size:17px;font-weight:800}
+.cij-modal p{margin:0 0 18px;color:var(--cij-muted);line-height:1.5}
+.cij-modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.cij-modal-actions button{padding:10px 16px;border-radius:10px;font-weight:700;font-size:13px;border:1px solid var(--cij-line);background:#fff}
+.cij-modal-actions button.primary{background:var(--cij-navy);color:#fff;border-color:var(--cij-navy)}
+.cij-modal-actions button.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+
+/* ---- 7. esqueleto de carregamento ------------------------------------- */
+.cij-skeleton{background:linear-gradient(90deg,#eef2f7 25%,#f8fafc 37%,#eef2f7 63%);background-size:400% 100%;animation:cij-shimmer 1.3s infinite;border-radius:8px;min-height:14px}
+@keyframes cij-shimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* ---- 8. acessibilidade e impressao ------------------------------------ */
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+@media print{
+  header, nav, #mobile-sidebar, #mobile-overlay, #cij-toast-stack, .no-print{display:none !important}
+  body{background:#fff}
+}
+
+/* ---- 9. barra de rolagem discreta ------------------------------------- */
+*{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+

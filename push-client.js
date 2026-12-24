@@ -1,3 +1,4 @@
+import './ui-core.js?v=20261224';
 import {getMessaging, getToken, deleteToken, onMessage, isSupported} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js';
 import {getFunctions, httpsCallable} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js';
 
