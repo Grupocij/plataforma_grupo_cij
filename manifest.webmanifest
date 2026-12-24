@@ -1,0 +1,17 @@
+{
+  "name": "Portal CIJ",
+  "short_name": "Portal CIJ",
+  "description": "Operação, estoque, financeiro e gestão do Grupo CIJ.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6fa",
+  "theme_color": "#08203f",
+  "icons": [
+    { "src": "../assistencia-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../assistencia-icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
+
