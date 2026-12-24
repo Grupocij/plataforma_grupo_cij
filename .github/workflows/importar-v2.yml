@@ -1,0 +1,44 @@
+# Importa o pacote do Portal CIJ 2.0 (v2/) a partir de uma URL pública.
+name: Importar portal v2
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_url:
+        description: "URL pública do pacote v2 (.zip)"
+        required: true
+      message:
+        description: "Mensagem do commit"
+        required: false
+        default: "Portal CIJ 2.0: novo portal em v2/"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Baixar e extrair o pacote
+        run: |
+          set -euo pipefail
+          curl -fsSL "${{ inputs.zip_url }}" -o /tmp/v2.zip
+          rm -rf /tmp/v2x && mkdir -p /tmp/v2x
+          unzip -q /tmp/v2.zip -d /tmp/v2x
+          rm -rf v2 && mkdir -p v2
+          cp -r /tmp/v2x/v2/. v2/
+          find v2 -type f | sort
+
+      - name: Publicar no branch
+        run: |
+          set -euo pipefail
+          git config user.name "portal-cij-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A v2
+          if git diff --cached --quiet; then echo "Nada a commitar"; exit 0; fi
+          git commit -m "${{ inputs.message }}"
+          git push
