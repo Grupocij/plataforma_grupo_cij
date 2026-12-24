@@ -59,3 +59,65 @@ Cinco service workers antigos da Assistência, dois manifests fora de uso, seis 
 3. Abra no celular: o menu lateral aparece agrupado por categoria.
 4. Abra uma tabela de estoque: o texto agora tem 12px no mínimo.
 5. Abra `dashboard_despesas.html` e clique em "Painel Diretoria" e "Dashboard Gerencial": os dois abrem telas existentes.
+
+---
+
+# Segunda rodada (mesmo dia) — menu, abas e Firebase
+
+## 1. O menu estava repetindo o mesmo módulo
+
+O menu principal anunciava 34 itens, mas muitos eram o mesmo arquivo em categorias
+diferentes:
+
+| Módulo | Aparecia em |
+|---|---|
+| Req. de Material, Estoque de Peças, Estoque Novos, Estoque Geral | Comercial **e** Logística |
+| Lista Solicitações, Veículos, Vendas, Painel Diretoria | Logística **e** Administrativo |
+| Controle Despesas | Administrativo **e** Financeiro |
+| Comissões (4 telas) | quatro itens soltos em Financeiro |
+
+Agora cada módulo aparece uma vez só, na categoria da qual ele é assunto
+(`MENU_OCULTAR`, em `ui-core.js`). O que sai do menu continua acessível pelo link
+direto e pelas abas. Resultado: de 34 para 22 itens, sem nenhuma função perdida.
+
+O esconde-esconde é feito por atributo (`data-cij-oculto="1"`) e por regra no
+`base.css`, e não por `style.display` — porque o `core.js` reescreve o `display`
+dos itens toda vez que valida permissões.
+
+## 2. Abas por módulo
+
+Três módulos viviam em telas separadas que fazem a mesma coisa. Cada uma delas
+agora abre com uma faixa de abas fixa no topo:
+
+- **Comissões** — Gestão · Azul · Consumíveis · Representantes
+- **Estoque** — Peças · Equipamentos novos · Geral / usados
+- **Despesas** — Lançamentos · Dashboard
+
+É só navegação: os arquivos, os dados e as permissões continuam exatamente como
+estavam. Nada foi fundido, então nenhum atalho ou link existente quebra.
+
+## 3. Firebase pronto para publicar
+
+- `firebase.json` — aponta as regras para `firestore.rules` e o hosting para a
+  raiz do repositório (ignorando `.md`, `.zip`, `.github`).
+- `.firebaserc` — projeto `plataforma-cij` como padrão.
+- `.github/workflows/firebase-rules.yml` — publica as regras quando
+  `firestore.rules` muda na `main`. Falta só o segredo `FIREBASE_TOKEN`.
+- `DEPLOY-FIREBASE.md` — passo a passo (Console, linha de comando e GitHub),
+  com o que testar depois.
+
+**Continua pendente de você**: colar as regras no Firebase Console (ou rodar
+`firebase deploy --only firestore:rules`) e criar o segredo `FIREBASE_TOKEN`.
+Nenhuma chave foi pedida nem precisa ser enviada por aqui.
+
+## 4. Como conferir
+
+1. Menu: "Comercial" não lista mais estoque; "Logística" não lista mais
+   Painel Diretoria; "Administrativo" não lista mais Despesas.
+2. Abra `comissoes-azul.html`: deve aparecer a faixa Comissões com a aba Azul
+   marcada, e as outras três abas clicáveis.
+3. Abra `estoque.html` e `dashboard_despesas.html`: mesma coisa.
+4. No celular, a faixa rola na horizontal e o menu lateral mostra a lista
+   enxuta, agrupada por categoria.
+5. `firebase.json` e `.firebaserc` são JSON válidos; o workflow aponta para
+   `secrets.FIREBASE_TOKEN`.
