@@ -43,11 +43,11 @@
   }
   function dateTime(v) {
     if (!v) return '--';
-    var d = v instancof Date ? v : new Date(v);
+    var d = v instanceof Date ? v : new Date(v);
     return isNaN(d.getTime()) ? String(v) : d.toLocaleString('pt-BR');
   }
 
-  /* ------------------------------- toast ------------------------------- */
+  /* ------------------------------ toast ------------------------------- */
   var ICONS = {
     success: 'fa-circle-check',
     error: 'fa-circle-exclamation',
@@ -385,5 +385,3 @@
     setTimeout(boot, 1200);
   });
 })();
-
-
