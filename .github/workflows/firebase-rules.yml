@@ -4,7 +4,7 @@
 #   2) firebase login:ci   -> copie o token
 #   3) GitHub > Settings > Secrets and variables > Actions > New secret
 #      nome: FIREBASE_TOKEN   valor: o token copiado
-# Sem o segredo o workflow termina em erro; nesse caso publique pelo Console.
+# Sem o segredo o workflow apenas avisa e passa; publique pelo Console.
 name: Regras do Firestore
 
 on:
@@ -18,11 +18,23 @@ on:
 jobs:
   deploy-rules:
     runs-on: ubuntu-latest
+    env:
+      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verificar credencial
+        id: cred
+        run: |
+          if [ -z "$FIREBASE_TOKEN" ]; then
+            echo "::warning::Segredo FIREBASE_TOKEN nao configurado. Publique as regras pelo Firebase Console (veja DEPLOY-FIREBASE.md)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publicar firestore.rules
+        if: steps.cred.outputs.ok == 'true'
         uses: w9jds/firebase-action@master
         with:
           args: deploy --only firestore:rules
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
